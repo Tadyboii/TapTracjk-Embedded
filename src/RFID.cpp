@@ -41,6 +41,7 @@ void initRFID() {
 
 void IRAM_ATTR readCardISR() {
     cardDetected = true;
+    digitalWrite(INTERRUPT_CARD_DETECTED_PIN, HIGH);
 }
 
 void activateRec() {

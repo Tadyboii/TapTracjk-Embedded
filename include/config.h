@@ -20,9 +20,13 @@
 #define RTC_SCLK_PIN            25
 #define RTC_CE_PIN              27
 
+// Interrupt Signal Pins
+#define INTERRUPT_CARD_DETECTED_PIN    12  // Card detection signal output (swapped)
+#define INTERRUPT_USER_REGISTERED_PIN  13  // User registration signal output (now D13)
+
 // Indicator LEDs
-#define LED_GREEN_PIN           13      // Online success
-#define LED_YELLOW_PIN          12      // Offline/queued
+#define LED_GREEN_PIN           13      // Online success / user registered signal
+#define LED_YELLOW_PIN          12      // Offline/queued / card detected signal
 #define LED_RED_PIN             14      // Error
 #define LED_BLUE_PIN            2       // Mode indicator (optional, uses onboard LED)
 
@@ -36,9 +40,6 @@
 // =============================================================================
 // TIMING CONFIGURATION
 // =============================================================================
-
-// Tap handling
-#define TAP_COOLDOWN_MS         30000   // 30 seconds between same card taps
 
 // Sync intervals
 #define SYNC_INTERVAL_MS        30000   // Try to sync queue every 30 seconds

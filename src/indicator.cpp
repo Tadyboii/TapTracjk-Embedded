@@ -26,8 +26,8 @@ static void setLED(uint8_t pin, bool state) {
 }
 
 static void allLEDsOff() {
-    setLED(LED_GREEN_PIN, false);
-    setLED(LED_YELLOW_PIN, false);
+    // LED_GREEN_PIN (13) and LED_YELLOW_PIN (12) are shared with the ESP32→Arduino
+    // interrupt signals and are driven exclusively from main.cpp. Never touch them here.
     setLED(LED_RED_PIN, false);
     setLED(LED_BLUE_PIN, false);
 }
@@ -67,73 +67,72 @@ void setIndicator(IndicatorState state, uint16_t duration) {
     
     switch (state) {
         case IND_SUCCESS_ONLINE:
-            setLED(LED_GREEN_PIN, true);
+            // Green LED (pin 13) is driven by interrupt logic in main.cpp
             beepSuccess();
             break;
-            
+
         case IND_SUCCESS_OFFLINE:
         case IND_SUCCESS_QUEUED:
-            setLED(LED_YELLOW_PIN, true);
+            // Yellow LED (pin 12) is driven by interrupt logic in main.cpp
             beepSuccess();
             break;
-            
+
         case IND_ERROR_GENERAL:
             setLED(LED_RED_PIN, true);
             beepError();
             break;
-            
+
         case IND_ERROR_UNREGISTERED:
             setLED(LED_RED_PIN, true);
             beepDouble();
             break;
-            
+
         case IND_ERROR_QUEUE_FULL:
             setLED(LED_RED_PIN, true);
             beepLong();
             break;
-            
+
         case IND_ERROR_RTC_INVALID:
             setLED(LED_RED_PIN, true);
-            setLED(LED_YELLOW_PIN, true);
             beepDouble();
             break;
-            
+
         case IND_STATUS_SYNCING:
-            setLED(LED_GREEN_PIN, true);
+            // Green LED owned by interrupt logic
             break;
-            
+
         case IND_STATUS_CONNECTING:
-            setLED(LED_YELLOW_PIN, true);
+            // Yellow LED owned by interrupt logic
             break;
-            
+
         case IND_STATUS_PORTAL_ACTIVE:
             setLED(LED_BLUE_PIN, true);
             break;
-            
+
         case IND_STATUS_STREAM_ACTIVE:
             setLED(LED_BLUE_PIN, true);
             break;
-            
+
         case IND_MODE_ONLINE:
             setLED(LED_BLUE_PIN, true);
             break;
-            
+
         case IND_MODE_OFFLINE:
             setLED(LED_BLUE_PIN, false);
             break;
-            
+
         case IND_MODE_AUTO:
             setLED(LED_BLUE_PIN, true);
             break;
-            
+
         case IND_PROCESSING:
-            setLED(LED_YELLOW_PIN, true);
+            // Yellow LED (pin 12) is already HIGH from the RFID ISR
             break;
-            
+
         case IND_READY:
-            setLED(LED_GREEN_PIN, true);
+            // Green LED owned by interrupt logic
             break;
-            
+
         case IND_CLEAR:
         default:
             allLEDsOff();
@@ -191,27 +190,20 @@ void updateIndicator() {
     if (needsBlink && (now - lastBlinkTime >= blinkInterval)) {
         lastBlinkTime = now;
         blinkState = !blinkState;
-        
+
         switch (currentState) {
-            case IND_SUCCESS_QUEUED:
-            case IND_STATUS_CONNECTING:
-                setLED(LED_YELLOW_PIN, blinkState);
-                break;
-                
             case IND_ERROR_UNREGISTERED:
             case IND_ERROR_QUEUE_FULL:
                 setLED(LED_RED_PIN, blinkState);
                 break;
-                
-            case IND_STATUS_SYNCING:
-                setLED(LED_GREEN_PIN, blinkState);
-                break;
-                
+
             case IND_STATUS_STREAM_ACTIVE:
             case IND_MODE_AUTO:
                 setLED(LED_BLUE_PIN, blinkState);
                 break;
-                
+
+            // IND_SUCCESS_QUEUED, IND_STATUS_CONNECTING, IND_STATUS_SYNCING:
+            // would blink pins 12/13 — skip, those are interrupt signal pins
             default:
                 break;
         }
